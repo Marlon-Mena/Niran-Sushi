@@ -1,3 +1,4 @@
+// app/api/produtos/route.ts
 import { NextResponse } from 'next/server'
 import {
   getAllProducts,

@@ -1,3 +1,4 @@
+// app/api/categorias/route.ts
 import { NextResponse } from 'next/server'
 import {
   getActiveCategories,

@@ -1,3 +1,4 @@
+// app/api/categorias/[id]/route.ts
 import { NextResponse } from 'next/server'
 import {
   getCategoryById,
