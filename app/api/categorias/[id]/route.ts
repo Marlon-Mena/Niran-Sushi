@@ -7,7 +7,7 @@ import {
 } from '@/lib/database/queries/categories'
 import type { UpdateCategoryInput } from '@/types/database'
 
-// GET /api/categorias/:id
+// GET /api/categorias/:id 
 export async function GET(
   _req: Request,
   { params }: { params: { id: string } }
