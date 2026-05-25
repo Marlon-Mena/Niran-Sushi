@@ -77,11 +77,13 @@ export async function createCustomer(
     INSERT INTO customers (
       name,
       phone,
-      cpf
+      cpf,
+      clerk_user_id
     ) VALUES (
       ${input.name},
       ${input.phone ?? null},
-      ${input.cpf   ?? null}
+      ${input.cpf   ?? null},
+      ${input.clerk_user_id ?? null}
     )
     RETURNING *
   `
@@ -99,6 +101,7 @@ export async function updateCustomer(
       name       = COALESCE(${input.name  ?? null}, name),
       phone      = COALESCE(${input.phone ?? null}, phone),
       cpf        = COALESCE(${input.cpf   ?? null}, cpf),
+      clerk_user_id = COALESCE(${input.clerk_user_id ?? null}, clerk_user_id),
       updated_at = NOW()
     WHERE id = ${id}
     RETURNING *

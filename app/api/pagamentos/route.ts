@@ -1,10 +1,12 @@
 // app/api/pagamentos/route.ts
 import { NextResponse }        from 'next/server'
+import { auth }                from '@clerk/nextjs/server'
 import { createPixPayment }    from '@/lib/mercadopago/pix'
 import { createCardPayment }   from '@/lib/mercadopago/card'
 import { getOrderById }        from '@/lib/database/queries/orders'
 import { getCustomerById }     from '@/lib/database/queries/customer'
 import { sql }                 from '@/lib/database'
+
 
 interface CreatePaymentBody {
   order_id:  string
@@ -13,10 +15,16 @@ interface CreatePaymentBody {
   token?:          string
   installments?:   number
   payment_method?: string
+  // dados do cliente quando não logado
+  name?: string
+  phone?: string
 }
 
 export async function POST(req: Request) {
   try {
+    // Verifica autenticação via Clerk (se houver)
+    const { userId } = await auth()
+
     const body: CreatePaymentBody = await req.json()
 
     if (!body.order_id || !body.method) {
@@ -48,6 +56,43 @@ export async function POST(req: Request) {
         { error: 'Cliente não encontrado' },
         { status: 404 }
       )
+    }
+
+    // Função utilitária para normalizar telefones (apenas dígitos)
+    const normalizePhone = (p?: string | null) => (p || '').replace(/\D/g, '')
+
+    // Validação de propriedade do pedido:
+    // - Se o usuário estiver logado via Clerk, tenta validar pelo telefone do usuário Clerk
+    // - Se não estiver logado, exige que o body contenha `name` e `phone` que batam com o customer
+    let ownerValidated = false
+
+    // Se houver sessão Clerk, valide apenas comparando o `userId` (session) com
+    // o `customer.clerk_user_id` armazenado no banco. Evitamos chamadas runtime
+    // ao serviço Clerk para reduzir dependência.
+    if (userId) {
+      try {
+        if (customer.clerk_user_id && customer.clerk_user_id === userId) {
+          ownerValidated = true
+        }
+      } catch (e) {
+        console.warn('[PAGAMENTOS] Erro ao validar proprietário via clerk_user_id:', e)
+      }
+    }
+
+    // Se ainda não validado pelo Clerk, tenta validação por nome+telefone enviados no body
+    if (!ownerValidated) {
+      const anonName = (body as any).name?.trim()
+      const anonPhone = (body as any).phone?.trim()
+
+      if (!anonName || !anonPhone) {
+        return NextResponse.json({ error: 'Autenticação ou nome/telefone obrigatórios' }, { status: 401 })
+      }
+
+      if (anonName.toLowerCase() !== (customer.name || '').trim().toLowerCase() || normalizePhone(anonPhone) !== normalizePhone(customer.phone)) {
+        return NextResponse.json({ error: 'Nome ou telefone não conferem com o pedido' }, { status: 403 })
+      }
+
+      ownerValidated = true
     }
 
     // Email placeholder — MP exige mas o sistema não coleta
