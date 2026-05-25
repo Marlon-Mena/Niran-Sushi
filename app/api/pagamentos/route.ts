@@ -1,6 +1,6 @@
 // app/api/pagamentos/route.ts
 import { NextResponse }        from 'next/server'
-import { auth }                from '@clerk/nextjs/server'
+import { auth, clerkClient }   from '@clerk/nextjs/server'
 import { createPixPayment }    from '@/lib/mercadopago/pix'
 import { createCardPayment }   from '@/lib/mercadopago/card'
 import { getOrderById }        from '@/lib/database/queries/orders'
@@ -66,16 +66,36 @@ export async function POST(req: Request) {
     // - Se não estiver logado, exige que o body contenha `name` e `phone` que batam com o customer
     let ownerValidated = false
 
-    // Se houver sessão Clerk, valide apenas comparando o `userId` (session) com
-    // o `customer.clerk_user_id` armazenado no banco. Evitamos chamadas runtime
-    // ao serviço Clerk para reduzir dependência.
     if (userId) {
       try {
+        // clerkClient in this SDK is a function that returns the client
+        const client = await clerkClient()
+
+        let user: any = null
+        try {
+          // tente a forma com objeto em runtime (algumas versões suportam)
+          // ignoramos checagem de tipo para permitir fallback
+          // @ts-ignore
+          user = await (client.users as any).getUser({ userId })
+        } catch (err1) {
+          try {
+            user = await client.users.getUser(userId as string)
+          } catch (err2) {
+            throw err2
+          }
+        }
+
+        // Primeiro, se `customer.clerk_user_id` estiver presente, compare direto
         if (customer.clerk_user_id && customer.clerk_user_id === userId) {
           ownerValidated = true
+        } else {
+          const clerkPhone = user?.phone_numbers?.[0]?.phone_number || user?.primary_phone_number || null
+          if (clerkPhone && normalizePhone(clerkPhone) === normalizePhone(customer.phone)) {
+            ownerValidated = true
+          }
         }
       } catch (e) {
-        console.warn('[PAGAMENTOS] Erro ao validar proprietário via clerk_user_id:', e)
+        console.warn('[PAGAMENTOS] Erro ao buscar usuário Clerk:', e)
       }
     }
 
