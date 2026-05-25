@@ -1,5 +1,6 @@
 import { sql } from '@/lib/database'
 import type {
+  Address,
   Customer,
   CreateCustomerInput,
   UpdateCustomerInput,
@@ -40,6 +41,34 @@ export async function getCustomerByPhone(
   return (rows[0] as Customer | undefined) ?? null
 }
 
+// Retorna o customer com seus endereços já inclusos
+export async function getCustomerWithAddressesByPhone(
+  phone: string
+): Promise<(Customer & { addresses: Address[] }) | null> {
+  const customerRows = await sql`
+    SELECT *
+    FROM customers
+    WHERE phone = ${phone}
+    LIMIT 1
+  `
+
+  if (!customerRows[0]) return null
+
+  const customer = customerRows[0] as Customer
+
+  const addressRows = await sql`
+    SELECT *
+    FROM addresses
+    WHERE customer_id = ${customer.id}
+    ORDER BY created_at DESC
+  `
+
+  return {
+    ...customer,
+    addresses: addressRows as Address[],
+  }
+}
+
 // Cria um novo cliente (Create)
 export async function createCustomer(
   input: CreateCustomerInput
@@ -76,3 +105,6 @@ export async function updateCustomer(
   `
   return (rows[0] as Customer | undefined) ?? null
 }
+
+// ------------------------------------------------------------
+

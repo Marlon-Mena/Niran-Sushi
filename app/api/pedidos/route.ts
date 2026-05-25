@@ -1,11 +1,14 @@
 // app/api/pedidos/route.ts
 import { NextResponse } from 'next/server'
 import { getCustomerById } from '@/lib/database/queries/customer'
+import { getAddressById } from '@/lib/database/queries/addresses'
+import { getSystemConfigByKey } from '@/lib/database/queries/system-config'
 import {
   getAllOrders,
   getOrdersByCustomerId,
   createOrder,
 } from '@/lib/database/queries/orders'
+import { isWithinDeliveryRange } from '@/lib/geolocation/haversine'
 import { validateCustomerAndAddress } from '@/lib/database/validate-order-deps'
 import type { CreateOrderInput } from '@/types/database'
 
@@ -74,6 +77,52 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: deps.error },
         { status: deps.status }
+      )
+    }
+
+    const [latConfig, lngConfig] = await Promise.all([
+      getSystemConfigByKey('restaurant_lat'),
+      getSystemConfigByKey('restaurant_lng'),
+    ])
+
+    if (!latConfig || !lngConfig) {
+      return NextResponse.json(
+        { error: 'Coordenadas do restaurante não configuradas' },
+        { status: 500 }
+      )
+    }
+
+    const address = await getAddressById(body.address_id)
+
+    if (!address?.latitude || !address?.longitude) {
+      return NextResponse.json(
+        { error: 'Endereço sem coordenadas. Informe latitude e longitude.' },
+        { status: 400 }
+      )
+    }
+
+    const radiusConfig = await getSystemConfigByKey('delivery_radius_km')
+    const maxRadiusKm = Number(radiusConfig?.value ?? 10)
+
+    const rangeResult = isWithinDeliveryRange(
+      {
+        latitude: Number(latConfig.value),
+        longitude: Number(lngConfig.value),
+      },
+      {
+        latitude: address.latitude,
+        longitude: address.longitude,
+      },
+      maxRadiusKm
+    )
+
+    if (!rangeResult.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            `Endereço fora da área de entrega. Distância: ${rangeResult.distanceKm}km. Máximo permitido: ${rangeResult.maxRadiusKm}km.`,
+        },
+        { status: 422 }
       )
     }
 
