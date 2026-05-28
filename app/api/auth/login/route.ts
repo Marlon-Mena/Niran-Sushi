@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
+import jwt from 'jsonwebtoken'
 
 export async function POST(req: Request) {
   try {
@@ -12,7 +13,17 @@ export async function POST(req: Request) {
       )
     }
 
-    return NextResponse.json({ userId, sessionId })
+    const secret = process.env.JWT_SECRET
+    if (!secret) {
+      return NextResponse.json(
+        { error: 'JWT_SECRET não está definida' },
+        { status: 500 }
+      )
+    }
+
+    const token = jwt.sign({ sub: userId }, secret, { expiresIn: '1h' })
+
+    return NextResponse.json({ userId, sessionId, token })
   } catch (error) {
     console.error('[POST /api/auth/login]', error)
     return NextResponse.json(
