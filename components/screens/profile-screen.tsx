@@ -11,9 +11,17 @@ import {
   Bell,
   HelpCircle,
   LogOut,
+  LogIn,
 } from "lucide-react"
 
+import { useAuth, useClerk } from "@clerk/nextjs"
+import { useRouter } from "next/navigation"
+
 export function ProfileScreen() {
+  const { isSignedIn, userId } = useAuth()
+  const { signOut } = useClerk()
+  const router = useRouter()
+
   const menuItems = [
     {
       icon: MapPin,
@@ -76,43 +84,189 @@ export function ProfileScreen() {
     },
   ]
 
+  async function handleLogout() {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+      })
+
+      await signOut()
+
+      router.push("/")
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  /*
+    ==================================================
+    NÃO LOGADO
+    ==================================================
+  */
+
+  if (!isSignedIn || !userId) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <div
+          className="
+            mx-auto flex min-h-screen w-full max-w-7xl
+            items-center justify-center
+            px-4 py-10
+          "
+        >
+          <div
+            className="
+              w-full max-w-md
+              rounded-3xl border border-border/50
+              bg-card/60 p-8
+              backdrop-blur-xl
+            "
+          >
+            {/* LOGO/TITLE */}
+            <div className="mb-8 text-center">
+              <div
+                className="
+                  mx-auto mb-4 flex h-20 w-20
+                  items-center justify-center
+                  rounded-full bg-primary
+                "
+              >
+                <User className="h-10 w-10 text-primary-foreground" />
+              </div>
+
+              <h1 className="text-3xl font-bold">
+                Entrar na conta
+              </h1>
+
+              <p className="mt-2 text-muted-foreground">
+                Faça login para acessar seu perfil,
+                pedidos e favoritos.
+              </p>
+            </div>
+
+            {/* BUTTONS */}
+            <div className="space-y-4">
+              <button
+                onClick={() => router.push("/sign-in")}
+                className="
+                  flex w-full items-center justify-center gap-2
+                  rounded-2xl bg-primary px-5 py-4
+                  font-semibold text-primary-foreground
+                  transition-all duration-300
+                  hover:opacity-90
+                "
+              >
+                <LogIn className="h-5 w-5" />
+                Entrar
+              </button>
+
+              <button
+                onClick={() => router.push("/sign-up")}
+                className="
+                  flex w-full items-center justify-center gap-2
+                  rounded-2xl border border-border
+                  bg-secondary/40 px-5 py-4
+                  font-semibold
+                  transition-all duration-300
+                  hover:bg-secondary
+                "
+              >
+                Criar conta
+              </button>
+            </div>
+
+            {/* BENEFITS */}
+            <div className="mt-8 space-y-3">
+              <div className="rounded-2xl bg-secondary/40 p-4">
+                <p className="font-medium">
+                  ✓ Acompanhe seus pedidos
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-secondary/40 p-4">
+                <p className="font-medium">
+                  ✓ Salve endereços favoritos
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-secondary/40 p-4">
+                <p className="font-medium">
+                  ✓ Receba promoções exclusivas
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  /*
+    ==================================================
+    LOGADO
+    ==================================================
+  */
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex w-full max-w-7xl">
 
         {/* SIDEBAR DESKTOP */}
-        <aside className="hidden w-72 border-r border-border/50 bg-card/30 lg:flex lg:flex-col">
+        <aside
+          className="
+            hidden w-72 border-r border-border/50
+            bg-card/30 lg:flex lg:flex-col
+          "
+        >
           <div className="p-6">
             <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary">
+              <div
+                className="
+                  flex h-16 w-16 items-center
+                  justify-center rounded-full bg-primary
+                "
+              >
                 <User className="h-8 w-8 text-primary-foreground" />
               </div>
 
               <div>
-                <h2 className="font-bold">Olá, Cliente!</h2>
+                <h2 className="font-bold">
+                  Olá, Cliente!
+                </h2>
+
                 <p className="text-sm text-muted-foreground">
-                  cliente@email.com
+                  Usuário autenticado
                 </p>
               </div>
             </div>
           </div>
 
+          {/* MENU */}
           <div className="flex-1 space-y-2 px-4">
             {menuItems.map((item, index) => (
               <button
                 key={index}
                 className="
-                  flex w-full items-center gap-3 rounded-2xl
-                  p-4 text-left transition-all
+                  flex w-full items-center gap-3
+                  rounded-2xl p-4 text-left
+                  transition-all duration-300
                   hover:bg-secondary
                 "
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary">
+                <div
+                  className="
+                    flex h-11 w-11 items-center
+                    justify-center rounded-xl bg-secondary
+                  "
+                >
                   <item.icon className="h-5 w-5" />
                 </div>
 
                 <div className="flex-1">
-                  <p className="font-medium">{item.label}</p>
+                  <p className="font-medium">
+                    {item.label}
+                  </p>
+
                   <p className="text-xs text-muted-foreground">
                     {item.description}
                   </p>
@@ -121,12 +275,14 @@ export function ProfileScreen() {
             ))}
           </div>
 
+          {/* LOGOUT */}
           <div className="p-4">
             <button
+              onClick={handleLogout}
               className="
                 flex w-full items-center justify-center gap-2
                 rounded-2xl bg-destructive/10 p-4
-                text-destructive transition-all
+                text-destructive transition-all duration-300
                 hover:bg-destructive/20
               "
             >
@@ -138,8 +294,8 @@ export function ProfileScreen() {
 
         {/* MAIN */}
         <main className="flex-1">
-          
-          {/* HEADER MOBILE */}
+
+          {/* MOBILE HEADER */}
           <header
             className="
               sticky top-0 z-30
@@ -149,9 +305,14 @@ export function ProfileScreen() {
               lg:hidden
             "
           >
-            <div className="px-4 pb-4 pt-safe">
+            <div className="px-4 py-4">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary">
+                <div
+                  className="
+                    flex h-14 w-14 items-center
+                    justify-center rounded-full bg-primary
+                  "
+                >
                   <User className="h-7 w-7 text-primary-foreground" />
                 </div>
 
@@ -161,7 +322,7 @@ export function ProfileScreen() {
                   </h1>
 
                   <p className="text-sm text-muted-foreground">
-                    cliente@email.com
+                    Usuário autenticado
                   </p>
                 </div>
               </div>
@@ -183,15 +344,14 @@ export function ProfileScreen() {
             <section
               className="
                 rounded-3xl border border-border/50
-                bg-card/60 p-5
-                backdrop-blur-sm
+                bg-card/60 p-5 backdrop-blur-sm
               "
             >
               <div className="flex items-center gap-4">
                 <div
                   className="
-                    flex h-14 w-14 items-center justify-center
-                    rounded-2xl bg-primary/15
+                    flex h-14 w-14 items-center
+                    justify-center rounded-2xl bg-primary/15
                   "
                 >
                   <MapPin className="h-6 w-6 text-primary" />
@@ -215,7 +375,7 @@ export function ProfileScreen() {
               </div>
             </section>
 
-            {/* PEDIDOS */}
+            {/* ORDERS */}
             <section>
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-xl font-bold">
@@ -235,10 +395,8 @@ export function ProfileScreen() {
                     key={order.id}
                     className="
                       rounded-3xl border border-border/50
-                      bg-card/60 p-5
-                      transition-all
+                      bg-card/60 p-5 transition-all
                       hover:border-primary/30
-                      hover:bg-card
                     "
                   >
                     <div className="space-y-2">
@@ -252,7 +410,9 @@ export function ProfileScreen() {
 
                       <div className="flex items-center justify-between pt-2">
                         <span className="font-bold text-primary">
-                          R$ {order.total.toFixed(2).replace(".", ",")}
+                          R$ {order.total
+                            .toFixed(2)
+                            .replace(".", ",")}
                         </span>
 
                         <span className="text-sm text-green-500">
@@ -265,7 +425,7 @@ export function ProfileScreen() {
               </div>
             </section>
 
-            {/* MENU MOBILE/TABLET */}
+            {/* MENU MOBILE */}
             <section className="space-y-3 lg:hidden">
               {menuItems.map((item, index) => (
                 <button
@@ -274,14 +434,14 @@ export function ProfileScreen() {
                     flex w-full items-center gap-4
                     rounded-2xl border border-border/40
                     bg-card/60 p-4 text-left
-                    transition-all
+                    transition-all duration-300
                     hover:bg-card
                   "
                 >
                   <div
                     className="
-                      flex h-12 w-12 items-center justify-center
-                      rounded-2xl bg-secondary
+                      flex h-12 w-12 items-center
+                      justify-center rounded-2xl bg-secondary
                     "
                   >
                     <item.icon className="h-5 w-5" />
@@ -304,15 +464,17 @@ export function ProfileScreen() {
 
             {/* LOGOUT MOBILE */}
             <button
+              onClick={handleLogout}
               className="
                 flex w-full items-center justify-center gap-2
                 rounded-2xl bg-destructive/10 p-4
-                text-destructive transition-all
+                text-destructive transition-all duration-300
                 hover:bg-destructive/20
                 lg:hidden
               "
             >
               <LogOut className="h-5 w-5" />
+
               <span className="font-medium">
                 Sair da conta
               </span>
