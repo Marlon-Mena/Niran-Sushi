@@ -53,99 +53,272 @@ export function ProfileScreen() {
   ]
 
   const orderHistory = [
-    { id: 1, date: "28/04/2025", items: "Combo Niran 30 peças", total: 79.90, status: "Entregue" },
-    { id: 2, date: "20/04/2025", items: "Hot Roll Especial x2", total: 65.80, status: "Entregue" },
-    { id: 3, date: "15/04/2025", items: "Combo Casal 40 peças", total: 109.90, status: "Entregue" },
+    {
+      id: 1,
+      date: "28/04/2025",
+      items: "Combo Niran 30 peças",
+      total: 79.9,
+      status: "Entregue",
+    },
+    {
+      id: 2,
+      date: "20/04/2025",
+      items: "Hot Roll Especial x2",
+      total: 65.8,
+      status: "Entregue",
+    },
+    {
+      id: 3,
+      date: "15/04/2025",
+      items: "Combo Casal 40 peças",
+      total: 109.9,
+      status: "Entregue",
+    },
   ]
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      {/* Header with Profile */}
-      <header className="flex-shrink-0 bg-gradient-to-b from-primary/20 to-background px-4 pb-6 pt-10">
-        <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary">
-            <User className="h-8 w-8 text-primary-foreground" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-foreground">Olá, Cliente!</h1>
-            <p className="text-sm text-muted-foreground">cliente@email.com</p>
-          </div>
-        </div>
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto flex w-full max-w-7xl">
 
-        {/* Address */}
-        <div className="mt-4 flex items-center gap-3 rounded-xl bg-card p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
-            <MapPin className="h-5 w-5 text-primary" />
-          </div>
-          <div className="flex-1">
-            <p className="text-xs text-muted-foreground">Endereço de entrega</p>
-            <p className="text-sm font-medium text-foreground">
-              Rua Principal, 123 - Centro
-            </p>
-            <p className="text-xs text-muted-foreground">Itabaiana - PB</p>
-          </div>
-          <ChevronRight className="h-5 w-5 text-muted-foreground" />
-        </div>
-      </header>
-
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto px-4 pb-24 pt-4">
-        {/* Recent Orders */}
-        <div className="mb-6">
-          <h2 className="mb-3 text-sm font-semibold text-foreground">
-            Pedidos Recentes
-          </h2>
-          <div className="space-y-2">
-            {orderHistory.map((order) => (
-              <div
-                key={order.id}
-                className="flex items-center justify-between rounded-xl bg-card p-3"
-              >
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {order.items}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{order.date}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-bold text-primary">
-                    R$ {order.total.toFixed(2).replace(".", ",")}
-                  </p>
-                  <span className="text-[10px] text-green-500">{order.status}</span>
-                </div>
+        {/* SIDEBAR DESKTOP */}
+        <aside className="hidden w-72 border-r border-border/50 bg-card/30 lg:flex lg:flex-col">
+          <div className="p-6">
+            <div className="flex items-center gap-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary">
+                <User className="h-8 w-8 text-primary-foreground" />
               </div>
+
+              <div>
+                <h2 className="font-bold">Olá, Cliente!</h2>
+                <p className="text-sm text-muted-foreground">
+                  cliente@email.com
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex-1 space-y-2 px-4">
+            {menuItems.map((item, index) => (
+              <button
+                key={index}
+                className="
+                  flex w-full items-center gap-3 rounded-2xl
+                  p-4 text-left transition-all
+                  hover:bg-secondary
+                "
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary">
+                  <item.icon className="h-5 w-5" />
+                </div>
+
+                <div className="flex-1">
+                  <p className="font-medium">{item.label}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {item.description}
+                  </p>
+                </div>
+              </button>
             ))}
           </div>
-        </div>
 
-        {/* Menu Items */}
-        <div className="space-y-2">
-          {menuItems.map((item, index) => (
+          <div className="p-4">
             <button
-              key={index}
-              className="flex w-full items-center gap-3 rounded-xl bg-card p-3 text-left transition-colors hover:bg-card/80"
+              className="
+                flex w-full items-center justify-center gap-2
+                rounded-2xl bg-destructive/10 p-4
+                text-destructive transition-all
+                hover:bg-destructive/20
+              "
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary">
-                <item.icon className="h-5 w-5 text-foreground" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-foreground">
-                  {item.label}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
-              <ChevronRight className="h-5 w-5 text-muted-foreground" />
+              <LogOut className="h-5 w-5" />
+              Sair
             </button>
-          ))}
-        </div>
+          </div>
+        </aside>
 
-        {/* Logout */}
-        <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-destructive/20 p-4 text-destructive transition-colors hover:bg-destructive/30">
-          <LogOut className="h-5 w-5" />
-          <span className="font-medium">Sair da conta</span>
-        </button>
+        {/* MAIN */}
+        <main className="flex-1">
+          
+          {/* HEADER MOBILE */}
+          <header
+            className="
+              sticky top-0 z-30
+              border-b border-border/50
+              bg-background/80
+              backdrop-blur-xl
+              lg:hidden
+            "
+          >
+            <div className="px-4 pb-4 pt-safe">
+              <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary">
+                  <User className="h-7 w-7 text-primary-foreground" />
+                </div>
+
+                <div>
+                  <h1 className="text-lg font-bold">
+                    Olá, Cliente!
+                  </h1>
+
+                  <p className="text-sm text-muted-foreground">
+                    cliente@email.com
+                  </p>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* CONTENT */}
+          <div
+            className="
+              mx-auto w-full max-w-5xl
+              space-y-6
+              px-4 py-6
+              sm:px-6
+              lg:px-10 lg:py-10
+            "
+          >
+
+            {/* ADDRESS */}
+            <section
+              className="
+                rounded-3xl border border-border/50
+                bg-card/60 p-5
+                backdrop-blur-sm
+              "
+            >
+              <div className="flex items-center gap-4">
+                <div
+                  className="
+                    flex h-14 w-14 items-center justify-center
+                    rounded-2xl bg-primary/15
+                  "
+                >
+                  <MapPin className="h-6 w-6 text-primary" />
+                </div>
+
+                <div className="flex-1">
+                  <p className="text-sm text-muted-foreground">
+                    Endereço de entrega
+                  </p>
+
+                  <h3 className="font-semibold">
+                    Rua Principal, 123 - Centro
+                  </h3>
+
+                  <p className="text-sm text-muted-foreground">
+                    Itabaiana - PB
+                  </p>
+                </div>
+
+                <ChevronRight className="h-5 w-5 text-muted-foreground" />
+              </div>
+            </section>
+
+            {/* PEDIDOS */}
+            <section>
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-bold">
+                  Pedidos recentes
+                </h2>
+              </div>
+
+              <div
+                className="
+                  grid gap-4
+                  sm:grid-cols-2
+                  xl:grid-cols-3
+                "
+              >
+                {orderHistory.map((order) => (
+                  <div
+                    key={order.id}
+                    className="
+                      rounded-3xl border border-border/50
+                      bg-card/60 p-5
+                      transition-all
+                      hover:border-primary/30
+                      hover:bg-card
+                    "
+                  >
+                    <div className="space-y-2">
+                      <h3 className="font-semibold">
+                        {order.items}
+                      </h3>
+
+                      <p className="text-sm text-muted-foreground">
+                        {order.date}
+                      </p>
+
+                      <div className="flex items-center justify-between pt-2">
+                        <span className="font-bold text-primary">
+                          R$ {order.total.toFixed(2).replace(".", ",")}
+                        </span>
+
+                        <span className="text-sm text-green-500">
+                          {order.status}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* MENU MOBILE/TABLET */}
+            <section className="space-y-3 lg:hidden">
+              {menuItems.map((item, index) => (
+                <button
+                  key={index}
+                  className="
+                    flex w-full items-center gap-4
+                    rounded-2xl border border-border/40
+                    bg-card/60 p-4 text-left
+                    transition-all
+                    hover:bg-card
+                  "
+                >
+                  <div
+                    className="
+                      flex h-12 w-12 items-center justify-center
+                      rounded-2xl bg-secondary
+                    "
+                  >
+                    <item.icon className="h-5 w-5" />
+                  </div>
+
+                  <div className="flex-1">
+                    <p className="font-medium">
+                      {item.label}
+                    </p>
+
+                    <p className="text-sm text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <ChevronRight className="h-5 w-5 text-muted-foreground" />
+                </button>
+              ))}
+            </section>
+
+            {/* LOGOUT MOBILE */}
+            <button
+              className="
+                flex w-full items-center justify-center gap-2
+                rounded-2xl bg-destructive/10 p-4
+                text-destructive transition-all
+                hover:bg-destructive/20
+                lg:hidden
+              "
+            >
+              <LogOut className="h-5 w-5" />
+              <span className="font-medium">
+                Sair da conta
+              </span>
+            </button>
+          </div>
+        </main>
       </div>
     </div>
   )
