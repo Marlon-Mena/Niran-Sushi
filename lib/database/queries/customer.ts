@@ -1,3 +1,4 @@
+// lib/database/queries/customer.ts
 import { sql } from '@/lib/database'
 import type {
   Address,
@@ -41,30 +42,6 @@ export async function getCustomerByPhone(
   return (rows[0] as Customer | undefined) ?? null
 }
 
-export async function getCustomerByEmail(
-  email: string
-): Promise<Customer | null> {
-  const rows = await sql`
-    SELECT *
-    FROM customers
-    WHERE email = ${email}
-    LIMIT 1
-  `
-  return (rows[0] as Customer | undefined) ?? null
-}
-
-export async function getCustomerByClerkUserId(
-  clerkUserId: string
-): Promise<Customer | null> {
-  const rows = await sql`
-    SELECT *
-    FROM customers
-    WHERE clerk_user_id = ${clerkUserId}
-    LIMIT 1
-  `
-  return (rows[0] as Customer | undefined) ?? null
-}
-
 // Retorna o customer com seus endereços já inclusos
 export async function getCustomerWithAddressesByPhone(
   phone: string
@@ -101,15 +78,11 @@ export async function createCustomer(
     INSERT INTO customers (
       name,
       phone,
-      email,
-      cpf,
-      clerk_user_id
+      cpf
     ) VALUES (
       ${input.name},
-      ${input.phone ?? null},
-      ${input.email ?? null},
-      ${input.cpf   ?? null},
-      ${input.clerk_user_id ?? null}
+      ${input.phone},
+      ${input.cpf ?? null}
     )
     RETURNING *
   `
@@ -126,9 +99,7 @@ export async function updateCustomer(
     SET
       name          = COALESCE(${input.name  ?? null}, name),
       phone         = COALESCE(${input.phone ?? null}, phone),
-      email         = COALESCE(${input.email ?? null}, email),
       cpf           = COALESCE(${input.cpf   ?? null}, cpf),
-      clerk_user_id = COALESCE(${input.clerk_user_id ?? null}, clerk_user_id),
       updated_at    = NOW()
     WHERE id = ${id}
     RETURNING *
