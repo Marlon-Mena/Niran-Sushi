@@ -1,3 +1,4 @@
+// types/database.ts
 // ENUMS
 
 export type UserRole =
@@ -5,7 +6,6 @@ export type UserRole =
   | 'gerente'
   | 'garcom'
   | 'motoboy'
-  | 'cozinheiro'
 
 export type ItemStatus =
   | 'pendente'
@@ -114,9 +114,7 @@ export interface MenuCategory extends CategoryPublic {
 export interface Customer {
   id:         string
   name:       string
-  phone:      string | null
-  email:      string | null
-  clerk_user_id?: string | null
+  phone:      string
   cpf:        string | null
   created_at: Date
   updated_at: Date
@@ -125,19 +123,15 @@ export interface Customer {
 // CreateDto
 export interface CreateCustomerInput {
   name:  string
-  phone?: string
-  email?: string
+  phone: string
   cpf?:  string
-  clerk_user_id?: string
 }
 
 // UpdateDto
 export interface UpdateCustomerInput {
   name?:  string
   phone?: string
-  email?: string | null
   cpf?:   string
-  clerk_user_id?: string | null
 }
 
 // TABLE
