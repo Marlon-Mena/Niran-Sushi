@@ -1,52 +1,96 @@
 "use client"
-
 import { useState } from "react"
-import { Eye, EyeOff, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+
+import {
+  Eye,
+  EyeOff,
+  ArrowRight,
+} from "lucide-react"
 
 import { useSignIn } from "@clerk/nextjs"
 
 export default function SignInPage() {
   const router = useRouter()
 
-  const { isLoaded, signIn, setActive } = useSignIn()
+  const {
+    isLoaded,
+    signIn,
+    setActive,
+  } = useSignIn()
 
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
+  const [email, setEmail] =
+    useState("")
 
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
+  const [password, setPassword] =
+    useState("")
+
+  const [showPassword, setShowPassword] =
+    useState(false)
+
+  const [loading, setLoading] =
+    useState(false)
+
+  const [error, setError] =
+    useState("")
 
   async function handleLogin(
     e: React.FormEvent
   ) {
     e.preventDefault()
 
-    if (!isLoaded) return
+    if (!isLoaded) {
+      console.log(
+        "❌ Clerk ainda não carregou"
+      )
+      return
+    }
 
     try {
       setLoading(true)
       setError("")
 
-      const result = await signIn.create({
-        identifier: email,
-        password,
-      })
+      console.log("📤 Tentando login...")
 
-      if (result.status === "complete") {
-        await setActive({
-          session: result.createdSessionId,
+      const result =
+        await signIn.create({
+          identifier: email,
+          password,
         })
+
+      console.log(
+        "✅ Resultado login:",
+        result
+      )
+
+      if (
+        result.status === "complete"
+      ) {
+        console.log(
+          "✅ Sessão criada"
+        )
+
+        await setActive({
+          session:
+            result.createdSessionId,
+        })
+
+        console.log(
+          "✅ Usuário autenticado"
+        )
 
         router.push("/perfil")
       }
     } catch (err: any) {
-      console.error(err)
+      console.error(
+        "❌ Erro login:",
+        err
+      )
 
       setError(
-        err.errors?.[0]?.longMessage ||
+        err.errors?.[0]
+          ?.longMessage ||
           "Erro ao fazer login"
       )
     } finally {
@@ -58,7 +102,7 @@ export default function SignInPage() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex min-h-screen w-full max-w-7xl">
         
-        {/* LEFT SIDE */}
+        {/* LEFT */}
         <div
           className="
             hidden flex-1 flex-col justify-between
@@ -72,16 +116,16 @@ export default function SignInPage() {
           "
         >
           <div>
-            <h1 className="text-4xl font-black">
+            <h1 className="text-5xl font-black">
               Niran Sushi
             </h1>
 
-            <p className="mt-3 max-w-md text-lg text-muted-foreground">
-              O melhor sushi delivery da região.
+            <p className="mt-4 max-w-md text-lg text-muted-foreground">
+              Delivery premium com experiência moderna.
             </p>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div className="rounded-3xl bg-card/60 p-6">
               <h2 className="text-xl font-bold">
                 ✓ Pedidos rápidos
@@ -106,6 +150,19 @@ export default function SignInPage() {
           "
         >
           <div className="w-full max-w-md">
+            
+            {/* MOBILE */}
+            <div className="mb-10 text-center lg:hidden">
+              <h1 className="text-4xl font-black">
+                Niran Sushi
+              </h1>
+
+              <p className="mt-2 text-muted-foreground">
+                Faça login para continuar
+              </p>
+            </div>
+
+            {/* CARD */}
             <div
               className="
                 rounded-3xl border border-border/50
@@ -120,7 +177,7 @@ export default function SignInPage() {
                 </h2>
 
                 <p className="mt-2 text-muted-foreground">
-                  Faça login para continuar.
+                  Acesse sua conta.
                 </p>
               </div>
 
@@ -145,7 +202,8 @@ export default function SignInPage() {
                       h-14 w-full rounded-2xl
                       border border-border
                       bg-background px-4
-                      outline-none transition-all
+                      outline-none
+                      transition-all
                       focus:border-primary
                     "
                   />
@@ -173,7 +231,8 @@ export default function SignInPage() {
                         h-14 w-full rounded-2xl
                         border border-border
                         bg-background px-4 pr-14
-                        outline-none transition-all
+                        outline-none
+                        transition-all
                         focus:border-primary
                       "
                     />
@@ -246,8 +305,7 @@ export default function SignInPage() {
                   href="/sign-up"
                   className="
                     mt-2 inline-flex font-semibold
-                    text-primary transition-all
-                    hover:opacity-80
+                    text-primary
                   "
                 >
                   Criar conta

@@ -1,93 +1,158 @@
 "use client"
-
 import { useState } from "react"
-import {
-    Eye,
-    EyeOff,
-    ArrowRight,
-} from "lucide-react"
-
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+
+import {
+  Eye,
+  EyeOff,
+  ArrowRight,
+} from "lucide-react"
+
 import { useSignUp } from "@clerk/nextjs"
 
 export default function SignUpPage() {
-    const router = useRouter()
-    const { signUp, isLoaded } = useSignUp()
+  const router = useRouter()
 
-    const [name, setName] = useState("")
-    const [phone, setPhone] = useState("")
-    const [email, setEmail] = useState("")
-    const [password, setPassword] =
-        useState("")
+  const {
+    isLoaded,
+    signUp,
+    setActive,
+  } = useSignUp()
 
-    const [showPassword, setShowPassword] =
-        useState(false)
+  const [name, setName] =
+    useState("")
 
-    const [loading, setLoading] =
-        useState(false)
+  const [phone, setPhone] =
+    useState("")
 
-    const [error, setError] = useState("")
+  const [email, setEmail] =
+    useState("")
 
-    async function handleRegister(
-        e: React.FormEvent
-    ) {
-        e.preventDefault()
+  const [password, setPassword] =
+    useState("")
 
-        if (!isLoaded) return
+  const [showPassword, setShowPassword] =
+    useState(false)
 
-        try {
-            setLoading(true)
-            setError("")
+  const [loading, setLoading] =
+    useState(false)
 
-            const signUpAttempt =
-                await signUp.create({
-                    emailAddress: email,
-                    password,
-                })
+  const [error, setError] =
+    useState("")
 
-            await fetch("/api/auth/register", {
-                method: "POST",
-                headers: {
-                    "Content-Type":
-                        "application/json",
-                },
-                body: JSON.stringify({
-                    name,
-                    phone,
-                    email,
-                }),
-            })
+  async function handleRegister(
+    e: React.FormEvent
+  ) {
+    e.preventDefault()
 
-            if (
-                signUpAttempt.status ===
-                "complete"
-            ) {
-                router.push("/perfil")
-            }
-        } catch (err: any) {
-            console.error(err)
-
-            setError(
-                err.errors?.[0]?.longMessage ||
-                "Erro ao criar conta"
-            )
-        } finally {
-            setLoading(false)
-        }
+    if (!isLoaded) {
+      console.log(
+        "❌ Clerk ainda não carregou"
+      )
+      return
     }
 
-    return (
-        <div className="min-h-screen bg-background text-foreground">
-            <div
-                className="
-          mx-auto flex min-h-screen
-          w-full max-w-7xl
-        "
-            >
-                {/* LEFT */}
-                <div
-                    className="
+    try {
+      setLoading(true)
+      setError("")
+
+      console.log(
+        "📤 Criando usuário no Clerk..."
+      )
+
+      const result =
+        await signUp.create({
+          emailAddress: email,
+          password,
+        })
+
+      console.log(
+        "✅ Clerk respondeu:",
+        result
+      )
+
+      if (
+        result.status === "complete"
+      ) {
+        console.log(
+          "✅ Conta criada"
+        )
+
+        await setActive({
+          session:
+            result.createdSessionId,
+        })
+
+        console.log(
+          "✅ Sessão criada"
+        )
+
+        console.log(
+          "📤 Salvando no backend..."
+        )
+
+        const response =
+          await fetch(
+            "/api/auth/register",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type":
+                  "application/json",
+              },
+              body: JSON.stringify({
+                name,
+                phone,
+                email,
+              }),
+            }
+          )
+
+        const data =
+          await response.json()
+
+        console.log(
+          "✅ Backend respondeu:",
+          data
+        )
+
+        if (!response.ok) {
+          throw new Error(
+            data.error
+          )
+        }
+
+        console.log(
+          "✅ Usuário salvo no banco"
+        )
+
+        router.push("/perfil")
+      }
+    } catch (err: any) {
+      console.error(
+        "❌ Erro cadastro:",
+        err
+      )
+
+      setError(
+        err.errors?.[0]
+          ?.longMessage ||
+          err.message ||
+          "Erro ao criar conta"
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto flex min-h-screen w-full max-w-7xl">
+
+        {/* LEFT */}
+        <div
+          className="
             hidden flex-1 flex-col justify-between
             border-r border-border/50
             bg-gradient-to-br
@@ -97,254 +162,210 @@ export default function SignUpPage() {
             p-12
             lg:flex
           "
-                >
-                    <div>
-                        <h1 className="text-4xl font-black">
-                            Niran Sushi
-                        </h1>
+        >
+          <div>
+            <h1 className="text-5xl font-black">
+              Niran Sushi
+            </h1>
 
-                        <p className="mt-3 max-w-md text-lg text-muted-foreground">
-                            Crie sua conta e tenha uma
-                            experiência premium.
-                        </p>
-                    </div>
+            <p className="mt-4 max-w-md text-lg text-muted-foreground">
+              Crie sua conta e peça seus pratos favoritos.
+            </p>
+          </div>
 
-                    <div className="space-y-6">
-                        <div className="rounded-3xl bg-card/60 p-6">
-                            <h2 className="text-xl font-bold">
-                                ✓ Promoções exclusivas
-                            </h2>
-                        </div>
+          <div className="space-y-5">
+            <div className="rounded-3xl bg-card/60 p-6">
+              <h2 className="text-xl font-bold">
+                ✓ Promoções exclusivas
+              </h2>
+            </div>
 
-                        <div className="rounded-3xl bg-card/60 p-6">
-                            <h2 className="text-xl font-bold">
-                                ✓ Pedidos mais rápidos
-                            </h2>
-                        </div>
-                    </div>
-                </div>
+            <div className="rounded-3xl bg-card/60 p-6">
+              <h2 className="text-xl font-bold">
+                ✓ Pedidos rápidos
+              </h2>
+            </div>
+          </div>
+        </div>
 
-                {/* RIGHT */}
-                <div
-                    className="
+        {/* RIGHT */}
+        <div
+          className="
             flex w-full items-center justify-center
             px-4 py-10
             sm:px-6
             lg:w-[520px]
           "
-                >
-                    <div className="w-full max-w-md">
-                        {/* MOBILE LOGO */}
-                        <div className="mb-10 text-center lg:hidden">
-                            <h1 className="text-3xl font-black">
-                                Niran Sushi
-                            </h1>
+        >
+          <div className="w-full max-w-md">
 
-                            <p className="mt-2 text-muted-foreground">
-                                Crie sua conta
-                            </p>
-                        </div>
+            {/* MOBILE */}
+            <div className="mb-10 text-center lg:hidden">
+              <h1 className="text-4xl font-black">
+                Niran Sushi
+              </h1>
 
-                        {/* CARD */}
-                        <div
-                            className="
+              <p className="mt-2 text-muted-foreground">
+                Crie sua conta
+              </p>
+            </div>
+
+            {/* CARD */}
+            <div
+              className="
                 rounded-3xl border border-border/50
                 bg-card/60 p-6
                 backdrop-blur-xl
                 sm:p-8
               "
-                        >
-                            <div className="mb-8">
-                                <h2 className="text-3xl font-bold">
-                                    Criar conta
-                                </h2>
+            >
+              <div className="mb-8">
+                <h2 className="text-3xl font-bold">
+                  Criar conta
+                </h2>
 
-                                <p className="mt-2 text-muted-foreground">
-                                    Preencha seus dados.
-                                </p>
-                            </div>
+                <p className="mt-2 text-muted-foreground">
+                  Preencha seus dados.
+                </p>
+              </div>
 
-                            <form
-                                onSubmit={handleRegister}
-                                className="space-y-5"
-                            >
-                                {/* NAME */}
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium">
-                                        Nome
-                                    </label>
+              <form
+                onSubmit={handleRegister}
+                className="space-y-5"
+              >
+                <input
+                  type="text"
+                  placeholder="Nome"
+                  value={name}
+                  onChange={(e) =>
+                    setName(e.target.value)
+                  }
+                  className="
+                    h-14 w-full rounded-2xl
+                    border border-border
+                    bg-background px-4
+                  "
+                />
 
-                                    <input
-                                        type="text"
-                                        placeholder="Seu nome"
-                                        value={name}
-                                        onChange={(e) =>
-                                            setName(e.target.value)
-                                        }
-                                        className="
+                <input
+                  type="text"
+                  placeholder="Telefone"
+                  value={phone}
+                  onChange={(e) =>
+                    setPhone(e.target.value)
+                  }
+                  className="
+                    h-14 w-full rounded-2xl
+                    border border-border
+                    bg-background px-4
+                  "
+                />
+
+                <input
+                  type="email"
+                  placeholder="Email"
+                  value={email}
+                  onChange={(e) =>
+                    setEmail(e.target.value)
+                  }
+                  className="
+                    h-14 w-full rounded-2xl
+                    border border-border
+                    bg-background px-4
+                  "
+                />
+
+                <div className="relative">
+                  <input
+                    type={
+                      showPassword
+                        ? "text"
+                        : "password"
+                    }
+                    placeholder="Senha"
+                    value={password}
+                    onChange={(e) =>
+                      setPassword(
+                        e.target.value
+                      )
+                    }
+                    className="
                       h-14 w-full rounded-2xl
                       border border-border
-                      bg-background px-4
-                      outline-none transition-all
-                      focus:border-primary
+                      bg-background px-4 pr-14
                     "
-                                    />
-                                </div>
+                  />
 
-                                {/* PHONE */}
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium">
-                                        Telefone
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        placeholder="(83) 99999-9999"
-                                        value={phone}
-                                        onChange={(e) =>
-                                            setPhone(e.target.value)
-                                        }
-                                        className="
-                      h-14 w-full rounded-2xl
-                      border border-border
-                      bg-background px-4
-                      outline-none transition-all
-                      focus:border-primary
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowPassword(
+                        !showPassword
+                      )
+                    }
+                    className="
+                      absolute right-4 top-1/2
+                      -translate-y-1/2
                     "
-                                    />
-                                </div>
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-5 w-5" />
+                    ) : (
+                      <Eye className="h-5 w-5" />
+                    )}
+                  </button>
+                </div>
 
-                                {/* EMAIL */}
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium">
-                                        Email
-                                    </label>
-
-                                    <input
-                                        type="email"
-                                        placeholder="Seu email"
-                                        value={email}
-                                        onChange={(e) =>
-                                            setEmail(e.target.value)
-                                        }
-                                        className="
-                      h-14 w-full rounded-2xl
-                      border border-border
-                      bg-background px-4
-                      outline-none transition-all
-                      focus:border-primary
-                    "
-                                    />
-                                </div>
-
-                                {/* PASSWORD */}
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium">
-                                        Senha
-                                    </label>
-
-                                    <div className="relative">
-                                        <input
-                                            type={
-                                                showPassword
-                                                    ? "text"
-                                                    : "password"
-                                            }
-                                            placeholder="Sua senha"
-                                            value={password}
-                                            onChange={(e) =>
-                                                setPassword(
-                                                    e.target.value
-                                                )
-                                            }
-                                            className="
-                        h-14 w-full rounded-2xl
-                        border border-border
-                        bg-background px-4 pr-14
-                        outline-none transition-all
-                        focus:border-primary
-                      "
-                                        />
-
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setShowPassword(
-                                                    !showPassword
-                                                )
-                                            }
-                                            className="
-                        absolute right-4 top-1/2
-                        -translate-y-1/2
-                        text-muted-foreground
-                      "
-                                        >
-                                            {showPassword ? (
-                                                <EyeOff className="h-5 w-5" />
-                                            ) : (
-                                                <Eye className="h-5 w-5" />
-                                            )}
-                                        </button>
-                                    </div>
-                                </div>
-
-                                {/* ERROR */}
-                                {error && (
-                                    <div
-                                        className="
+                {error && (
+                  <div
+                    className="
                       rounded-2xl border
                       border-destructive/30
                       bg-destructive/10
                       p-4 text-sm text-destructive
                     "
-                                    >
-                                        {error}
-                                    </div>
-                                )}
+                  >
+                    {error}
+                  </div>
+                )}
 
-                                {/* BUTTON */}
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="
                     flex h-14 w-full items-center
                     justify-center gap-2
                     rounded-2xl bg-primary
                     font-semibold text-primary-foreground
-                    transition-all duration-300
-                    hover:opacity-90
-                    disabled:opacity-50
                   "
-                                >
-                                    {loading
-                                        ? "Criando conta..."
-                                        : "Criar conta"}
+                >
+                  {loading
+                    ? "Criando conta..."
+                    : "Criar conta"}
 
-                                    <ArrowRight className="h-5 w-5" />
-                                </button>
-                            </form>
+                  <ArrowRight className="h-5 w-5" />
+                </button>
+              </form>
 
-                            {/* FOOTER */}
-                            <div className="mt-8 text-center">
-                                <p className="text-muted-foreground">
-                                    Já possui conta?
-                                </p>
+              <div className="mt-8 text-center">
+                <p className="text-muted-foreground">
+                  Já possui conta?
+                </p>
 
-                                <Link
-                                    href="/sign-in"
-                                    className="
+                <Link
+                  href="/sign-in"
+                  className="
                     mt-2 inline-flex font-semibold
-                    text-primary transition-all
-                    hover:opacity-80
+                    text-primary
                   "
-                                >
-                                    Fazer login
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                >
+                  Fazer login
+                </Link>
+              </div>
             </div>
+          </div>
         </div>
-    )
+      </div>
+    </div>
+  )
 }
