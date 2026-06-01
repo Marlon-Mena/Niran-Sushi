@@ -46,7 +46,16 @@ export async function GET(req: Request) {
 // POST /api/pedidos
 export async function POST(req: Request) {
   try {
-    const body: CreateOrderInput = await req.json()
+    let body: CreateOrderInput
+
+    try {
+      body = await req.json()
+    } catch {
+      return NextResponse.json(
+        { error: 'Body da requisição inválido ou ausente' },
+        { status: 400 }
+      )
+    }
 
     if (!body.customer_id || !body.address_id) {
       return NextResponse.json(
