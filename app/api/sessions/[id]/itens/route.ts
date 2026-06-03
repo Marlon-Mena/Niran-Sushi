@@ -100,7 +100,7 @@ export async function POST(
 
     // Log simulando impressão na cozinha
     console.log(`
-[COMANDA] ─────────────────────────────
+[SESSION] ─────────────────────────────
 Mesa: ${session.table_id}
 Item adicionado por: ${auth.user.name}
 ─────────────────────────────────────
