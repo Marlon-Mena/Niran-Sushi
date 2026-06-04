@@ -1,4 +1,4 @@
-const BASE_URL = process.env.CARDAPIO_URL ?? 'http://localhost:3000'
+const BASE_URL = process.env.CARDAPIO_URL ?? 'cardapio.niransushi.com'
 
 export const mensagensBot = {
   boasVindas: (nome: string) =>
