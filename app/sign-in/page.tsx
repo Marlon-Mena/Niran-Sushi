@@ -82,6 +82,22 @@ export default function SignInPage() {
 
         router.push("/perfil")
       }
+
+      await setActive({
+        session:
+          signIn.createdSessionId,
+      })
+
+      const me = await fetch(
+        "/api/auth/me"
+      )
+
+      const user =
+        await me.json()
+
+      console.log("USER", user)
+
+      router.push("/")
     } catch (err: any) {
       console.error(
         "❌ Erro login:",
@@ -128,13 +144,13 @@ export default function SignInPage() {
           <div className="space-y-5">
             <div className="rounded-3xl bg-card/60 p-6">
               <h2 className="text-xl font-bold">
-                ✓ Pedidos rápidos
+                ✓ Acompanhe pedidos
               </h2>
             </div>
 
             <div className="rounded-3xl bg-card/60 p-6">
               <h2 className="text-xl font-bold">
-                ✓ Favoritos
+                ✓ Promoções exclusivas
               </h2>
             </div>
           </div>
@@ -173,7 +189,7 @@ export default function SignInPage() {
             >
               <div className="mb-8">
                 <h2 className="text-3xl font-bold">
-                  Entrar
+                  Fazer login
                 </h2>
 
                 <p className="mt-2 text-muted-foreground">
@@ -185,7 +201,6 @@ export default function SignInPage() {
                 onSubmit={handleLogin}
                 className="space-y-5"
               >
-                {/* EMAIL */}
                 <div>
                   <label className="mb-2 block text-sm font-medium">
                     Email
@@ -193,11 +208,13 @@ export default function SignInPage() {
 
                   <input
                     type="email"
-                    placeholder="Digite seu email"
                     value={email}
                     onChange={(e) =>
-                      setEmail(e.target.value)
+                      setEmail(
+                        e.target.value
+                      )
                     }
+                    placeholder="Seu email"
                     className="
                       h-14 w-full rounded-2xl
                       border border-border
@@ -209,7 +226,6 @@ export default function SignInPage() {
                   />
                 </div>
 
-                {/* PASSWORD */}
                 <div>
                   <label className="mb-2 block text-sm font-medium">
                     Senha
@@ -222,11 +238,13 @@ export default function SignInPage() {
                           ? "text"
                           : "password"
                       }
-                      placeholder="Digite sua senha"
                       value={password}
                       onChange={(e) =>
-                        setPassword(e.target.value)
+                        setPassword(
+                          e.target.value
+                        )
                       }
+                      placeholder="Sua senha"
                       className="
                         h-14 w-full rounded-2xl
                         border border-border
@@ -247,7 +265,6 @@ export default function SignInPage() {
                       className="
                         absolute right-4 top-1/2
                         -translate-y-1/2
-                        text-muted-foreground
                       "
                     >
                       {showPassword ? (
@@ -259,7 +276,6 @@ export default function SignInPage() {
                   </div>
                 </div>
 
-                {/* ERROR */}
                 {error && (
                   <div
                     className="
@@ -273,7 +289,6 @@ export default function SignInPage() {
                   </div>
                 )}
 
-                {/* BUTTON */}
                 <button
                   type="submit"
                   disabled={loading}
@@ -281,10 +296,8 @@ export default function SignInPage() {
                     flex h-14 w-full items-center
                     justify-center gap-2
                     rounded-2xl bg-primary
-                    font-semibold text-primary-foreground
-                    transition-all duration-300
-                    hover:opacity-90
-                    disabled:opacity-50
+                    font-semibold
+                    text-primary-foreground
                   "
                 >
                   {loading
@@ -295,7 +308,6 @@ export default function SignInPage() {
                 </button>
               </form>
 
-              {/* FOOTER */}
               <div className="mt-8 text-center">
                 <p className="text-muted-foreground">
                   Não possui conta?

@@ -52,6 +52,7 @@ export default function SignUpPage() {
       )
       return
     }
+  }
 
     try {
       setLoading(true)
