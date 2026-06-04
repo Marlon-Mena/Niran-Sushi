@@ -1,350 +1,353 @@
 "use client"
 
 import { useState } from "react"
-import {
-    Eye,
-    EyeOff,
-    ArrowRight,
-} from "lucide-react"
+import { useSignUp, useClerk } from "@clerk/nextjs"
 
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useSignUp } from "@clerk/nextjs"
+export default function SignUpDebugPage() {
+  const { signUp } = useSignUp()
+  const { setActive } = useClerk()
 
-export default function SignUpPage() {
-    const router = useRouter()
-    const { signUp, isLoaded } = useSignUp()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [code, setCode] = useState("")
+  const [step, setStep] = useState<"register" | "verify">(
+    "register"
+  )
 
-    const [name, setName] = useState("")
-    const [phone, setPhone] = useState("")
-    const [email, setEmail] = useState("")
-    const [password, setPassword] =
-        useState("")
+  const logEverything = (
+    title: string,
+    data: any
+  ) => {
+    console.log("")
+    console.log("================================")
+    console.log(title)
+    console.log("================================")
+    console.log(data)
+  }
 
-    const [showPassword, setShowPassword] =
-        useState(false)
+  async function handleRegister(
+    e: React.FormEvent
+  ) {
+    e.preventDefault()
 
-    const [loading, setLoading] =
-        useState(false)
+    try {
+      logEverything("SIGNUP OBJECT", signUp)
 
-    const [error, setError] = useState("")
+      logEverything(
+        "SIGNUP PROPERTIES",
+        Object.getOwnPropertyNames(
+          Object.getPrototypeOf(signUp)
+        )
+      )
 
-    async function handleRegister(
-        e: React.FormEvent
-    ) {
-        e.preventDefault()
+      logEverything(
+        "VERIFICATIONS",
+        signUp.verifications
+      )
 
-        if (!isLoaded) return
+      logEverything(
+        "VERIFICATION KEYS",
+        Object.keys(
+          signUp.verifications || {}
+        )
+      )
 
-        try {
-            setLoading(true)
-            setError("")
+      const result = await signUp.create({
+        emailAddress: email,
+        password,
+      })
 
-            const signUpAttempt =
-                await signUp.create({
-                    emailAddress: email,
-                    password,
-                })
+      logEverything(
+        "RESULTADO CREATE",
+        result
+      )
 
-            await fetch("/api/auth/register", {
-                method: "POST",
-                headers: {
-                    "Content-Type":
-                        "application/json",
-                },
-                body: JSON.stringify({
-                    name,
-                    phone,
-                    email,
-                }),
-            })
+      logEverything(
+        "STATUS APÓS CREATE",
+        signUp.status
+      )
 
-            if (
-                signUpAttempt.status ===
-                "complete"
-            ) {
-                router.push("/perfil")
-            }
-        } catch (err: any) {
-            console.error(err)
+      logEverything(
+        "MISSING FIELDS",
+        signUp.missingFields
+      )
 
-            setError(
-                err.errors?.[0]?.longMessage ||
-                "Erro ao criar conta"
-            )
-        } finally {
-            setLoading(false)
-        }
+      logEverything(
+        "UNVERIFIED FIELDS",
+        signUp.unverifiedFields
+      )
+
+      logEverything(
+        "REQUIRED FIELDS",
+        signUp.requiredFields
+      )
+
+      logEverything(
+        "EMAIL",
+        signUp.emailAddress
+      )
+
+      logEverything(
+        "CREATED SESSION",
+        signUp.createdSessionId
+      )
+
+      logEverything(
+        "CREATED USER",
+        signUp.createdUserId
+      )
+
+      const verifications =
+        signUp.verifications as any
+
+      if (verifications.sendEmailCode) {
+        logEverything(
+          "ENVIANDO EMAIL CODE",
+          "OK"
+        )
+
+        const sendResult =
+          await verifications.sendEmailCode()
+
+        logEverything(
+          "RESULT SEND EMAIL",
+          sendResult
+        )
+
+        setStep("verify")
+      } else {
+        console.error(
+          "sendEmailCode NÃO EXISTE"
+        )
+      }
+    } catch (err: any) {
+      console.error("")
+      console.error(
+        "================================"
+      )
+      console.error("ERRO REGISTER")
+      console.error(
+        "================================"
+      )
+      console.error(err)
+
+      console.error(
+        JSON.stringify(
+          err,
+          Object.getOwnPropertyNames(
+            err
+          ),
+          2
+        )
+      )
     }
+  }
 
-    return (
-        <div className="min-h-screen bg-background text-foreground">
-            <div
-                className="
-          mx-auto flex min-h-screen
-          w-full max-w-7xl
-        "
-            >
-                {/* LEFT */}
-                <div
-                    className="
-            hidden flex-1 flex-col justify-between
-            border-r border-border/50
-            bg-gradient-to-br
-            from-primary/10
-            via-background
-            to-background
-            p-12
-            lg:flex
-          "
-                >
-                    <div>
-                        <h1 className="text-4xl font-black">
-                            Niran Sushi
-                        </h1>
+  async function handleVerify(
+    e: React.FormEvent
+  ) {
+    e.preventDefault()
 
-                        <p className="mt-3 max-w-md text-lg text-muted-foreground">
-                            Crie sua conta e tenha uma
-                            experiência premium.
-                        </p>
-                    </div>
+    try {
+      const verifications =
+        signUp.verifications as any
 
-                    <div className="space-y-6">
-                        <div className="rounded-3xl bg-card/60 p-6">
-                            <h2 className="text-xl font-bold">
-                                ✓ Promoções exclusivas
-                            </h2>
-                        </div>
+      logEverything(
+        "INICIANDO VERIFY",
+        code
+      )
 
-                        <div className="rounded-3xl bg-card/60 p-6">
-                            <h2 className="text-xl font-bold">
-                                ✓ Pedidos mais rápidos
-                            </h2>
-                        </div>
-                    </div>
-                </div>
+      const verifyResult =
+        await verifications.verifyEmailCode({
+          code,
+        })
 
-                {/* RIGHT */}
-                <div
-                    className="
-            flex w-full items-center justify-center
-            px-4 py-10
-            sm:px-6
-            lg:w-[520px]
-          "
-                >
-                    <div className="w-full max-w-md">
-                        {/* MOBILE LOGO */}
-                        <div className="mb-10 text-center lg:hidden">
-                            <h1 className="text-3xl font-black">
-                                Niran Sushi
-                            </h1>
+      logEverything(
+        "VERIFY RESULT",
+        verifyResult
+      )
 
-                            <p className="mt-2 text-muted-foreground">
-                                Crie sua conta
-                            </p>
-                        </div>
+      logEverything(
+        "STATUS APÓS VERIFY",
+        signUp.status
+      )
 
-                        {/* CARD */}
-                        <div
-                            className="
-                rounded-3xl border border-border/50
-                bg-card/60 p-6
-                backdrop-blur-xl
-                sm:p-8
-              "
-                        >
-                            <div className="mb-8">
-                                <h2 className="text-3xl font-bold">
-                                    Criar conta
-                                </h2>
+      logEverything(
+        "SESSION ID",
+        signUp.createdSessionId
+      )
 
-                                <p className="mt-2 text-muted-foreground">
-                                    Preencha seus dados.
-                                </p>
-                            </div>
+      logEverything(
+        "USER ID",
+        signUp.createdUserId
+      )
 
-                            <form
-                                onSubmit={handleRegister}
-                                className="space-y-5"
-                            >
-                                {/* NAME */}
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium">
-                                        Nome
-                                    </label>
+      if (
+        !signUp.createdSessionId
+      ) {
+        console.error(
+          "SEM SESSION ID"
+        )
+        return
+      }
 
-                                    <input
-                                        type="text"
-                                        placeholder="Seu nome"
-                                        value={name}
-                                        onChange={(e) =>
-                                            setName(e.target.value)
-                                        }
-                                        className="
-                      h-14 w-full rounded-2xl
-                      border border-border
-                      bg-background px-4
-                      outline-none transition-all
-                      focus:border-primary
-                    "
-                                    />
-                                </div>
+      await setActive({
+        session:
+          signUp.createdSessionId,
+      })
 
-                                {/* PHONE */}
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium">
-                                        Telefone
-                                    </label>
+      console.log("")
+      console.log(
+        "================================"
+      )
+      console.log(
+        "SESSION ATIVADA COM SUCESSO"
+      )
+      console.log(
+        "================================"
+      )
 
-                                    <input
-                                        type="text"
-                                        placeholder="(83) 99999-9999"
-                                        value={phone}
-                                        onChange={(e) =>
-                                            setPhone(e.target.value)
-                                        }
-                                        className="
-                      h-14 w-full rounded-2xl
-                      border border-border
-                      bg-background px-4
-                      outline-none transition-all
-                      focus:border-primary
-                    "
-                                    />
-                                </div>
+      const syncResponse =
+        await fetch(
+          "/api/auth/sync",
+          {
+            method: "POST",
+          }
+        )
 
-                                {/* EMAIL */}
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium">
-                                        Email
-                                    </label>
+      console.log("")
+      console.log(
+        "================================"
+      )
+      console.log("SYNC STATUS")
+      console.log(
+        "================================"
+      )
+      console.log(
+        syncResponse.status
+      )
 
-                                    <input
-                                        type="email"
-                                        placeholder="Seu email"
-                                        value={email}
-                                        onChange={(e) =>
-                                            setEmail(e.target.value)
-                                        }
-                                        className="
-                      h-14 w-full rounded-2xl
-                      border border-border
-                      bg-background px-4
-                      outline-none transition-all
-                      focus:border-primary
-                    "
-                                    />
-                                </div>
+      const syncText =
+        await syncResponse.text()
 
-                                {/* PASSWORD */}
-                                <div>
-                                    <label className="mb-2 block text-sm font-medium">
-                                        Senha
-                                    </label>
+      console.log("")
+      console.log(
+        "================================"
+      )
+      console.log("SYNC RESPONSE")
+      console.log(
+        "================================"
+      )
+      console.log(syncText)
 
-                                    <div className="relative">
-                                        <input
-                                            type={
-                                                showPassword
-                                                    ? "text"
-                                                    : "password"
-                                            }
-                                            placeholder="Sua senha"
-                                            value={password}
-                                            onChange={(e) =>
-                                                setPassword(
-                                                    e.target.value
-                                                )
-                                            }
-                                            className="
-                        h-14 w-full rounded-2xl
-                        border border-border
-                        bg-background px-4 pr-14
-                        outline-none transition-all
-                        focus:border-primary
-                      "
-                                        />
+      alert(
+        `SYNC STATUS: ${syncResponse.status}
 
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setShowPassword(
-                                                    !showPassword
-                                                )
-                                            }
-                                            className="
-                        absolute right-4 top-1/2
-                        -translate-y-1/2
-                        text-muted-foreground
-                      "
-                                        >
-                                            {showPassword ? (
-                                                <EyeOff className="h-5 w-5" />
-                                            ) : (
-                                                <Eye className="h-5 w-5" />
-                                            )}
-                                        </button>
-                                    </div>
-                                </div>
+${syncText}`
+      )
+    } catch (err: any) {
+      console.error("")
+      console.error(
+        "================================"
+      )
+      console.error("ERRO VERIFY")
+      console.error(
+        "================================"
+      )
+      console.error(err)
 
-                                {/* ERROR */}
-                                {error && (
-                                    <div
-                                        className="
-                      rounded-2xl border
-                      border-destructive/30
-                      bg-destructive/10
-                      p-4 text-sm text-destructive
-                    "
-                                    >
-                                        {error}
-                                    </div>
-                                )}
+      console.error(
+        JSON.stringify(
+          err,
+          Object.getOwnPropertyNames(
+            err
+          ),
+          2
+        )
+      )
+    }
+  }
 
-                                {/* BUTTON */}
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="
-                    flex h-14 w-full items-center
-                    justify-center gap-2
-                    rounded-2xl bg-primary
-                    font-semibold text-primary-foreground
-                    transition-all duration-300
-                    hover:opacity-90
-                    disabled:opacity-50
-                  "
-                                >
-                                    {loading
-                                        ? "Criando conta..."
-                                        : "Criar conta"}
+  return (
+    <div
+      style={{
+        maxWidth: 500,
+        margin: "50px auto",
+      }}
+    >
+      <h1>DEBUG CLERK</h1>
 
-                                    <ArrowRight className="h-5 w-5" />
-                                </button>
-                            </form>
+      {step === "register" && (
+        <form
+          onSubmit={
+            handleRegister
+          }
+        >
+          <input
+            placeholder="Email"
+            value={email}
+            onChange={(e) =>
+              setEmail(
+                e.target.value
+              )
+            }
+          />
 
-                            {/* FOOTER */}
-                            <div className="mt-8 text-center">
-                                <p className="text-muted-foreground">
-                                    Já possui conta?
-                                </p>
+          <br />
+          <br />
 
-                                <Link
-                                    href="/sign-in"
-                                    className="
-                    mt-2 inline-flex font-semibold
-                    text-primary transition-all
-                    hover:opacity-80
-                  "
-                                >
-                                    Fazer login
-                                </Link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    )
+          <input
+            placeholder="Senha"
+            type="password"
+            value={password}
+            onChange={(e) =>
+              setPassword(
+                e.target.value
+              )
+            }
+          />
+
+          <br />
+          <br />
+
+          <div id="clerk-captcha" />
+
+          <br />
+
+          <button
+            type="submit"
+          >
+            Criar Conta
+          </button>
+        </form>
+      )}
+
+      {step === "verify" && (
+        <form
+          onSubmit={
+            handleVerify
+          }
+        >
+          <input
+            placeholder="Código"
+            value={code}
+            onChange={(e) =>
+              setCode(
+                e.target.value
+              )
+            }
+          />
+
+          <br />
+          <br />
+
+          <button
+            type="submit"
+          >
+            Verificar
+          </button>
+        </form>
+      )}
+    </div>
+  )
 }
