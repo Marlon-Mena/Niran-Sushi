@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
-import { auth } from '@clerk/nextjs/server'
+import { getNextAuthSession } from '@/lib/nextAuth'
 import {
-  getCustomerByClerkUserId,
+  getCustomerById,
   getCustomerByPhone,
   getCustomerByEmail,
   createCustomer,
@@ -11,11 +11,8 @@ import type { CreateCustomerInput, UpdateCustomerInput } from '@/types/database'
 
 export async function POST(req: Request) {
   try {
-    const { userId } = await auth()
-    if (!userId) {
-      return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
-    }
-
+    // If there's an existing session, prefer that userId; otherwise allow registration flow
+    const session = await getNextAuthSession(req)
     const body = (await req.json()) as CreateCustomerInput
     const name = body.name?.trim()
     const phone = body.phone?.trim()
@@ -34,7 +31,10 @@ export async function POST(req: Request) {
 
     const normalizedPhone = phone ? phone.replace(/\D/g, '') : null
 
-    let customer = await getCustomerByClerkUserId(userId)
+    let customer = null
+    if (session?.userId) {
+      customer = await getCustomerById(session.userId)
+    }
 
     if (!customer && normalizedPhone) {
       customer = await getCustomerByPhone(normalizedPhone)
@@ -48,7 +48,6 @@ export async function POST(req: Request) {
       name,
       phone: normalizedPhone ?? undefined,
       email,
-      clerk_user_id: userId,
     }
 
     if (customer) {
@@ -60,7 +59,6 @@ export async function POST(req: Request) {
       name,
       phone: normalizedPhone ?? undefined,
       email,
-      clerk_user_id: userId,
     }
 
     const newCustomer = await createCustomer(createInput)
