@@ -116,7 +116,6 @@ export interface Customer {
   name:       string
   phone:      string | null
   email:      string | null
-  clerk_user_id?: string | null
   cpf:        string | null
   created_at: Date
   updated_at: Date
@@ -128,7 +127,6 @@ export interface CreateCustomerInput {
   phone?: string
   email?: string
   cpf?:  string
-  clerk_user_id?: string
 }
 
 // UpdateDto
@@ -137,7 +135,6 @@ export interface UpdateCustomerInput {
   phone?: string
   email?: string | null
   cpf?:   string
-  clerk_user_id?: string | null
 }
 
 // TABLE

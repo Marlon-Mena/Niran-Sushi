@@ -1,5 +1,6 @@
 "use client"
 
+import { useSession, signIn, signOut } from 'next-auth/react'
 import {
   User,
   MapPin,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react"
 
 export function ProfileScreen() {
+  const { data: session } = useSession()
   const menuItems = [
     {
       icon: MapPin,
@@ -67,8 +69,8 @@ export function ProfileScreen() {
             <User className="h-8 w-8 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-foreground">Olá, Cliente!</h1>
-            <p className="text-sm text-muted-foreground">cliente@email.com</p>
+            <h1 className="text-lg font-bold text-foreground">{session?.user?.name ?? 'Olá, Cliente!'}</h1>
+            <p className="text-sm text-muted-foreground">{session?.user?.email ?? 'Faça login para ver seu email'}</p>
           </div>
         </div>
 
@@ -142,10 +144,24 @@ export function ProfileScreen() {
         </div>
 
         {/* Logout */}
-        <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-destructive/20 p-4 text-destructive transition-colors hover:bg-destructive/30">
-          <LogOut className="h-5 w-5" />
-          <span className="font-medium">Sair da conta</span>
-        </button>
+        {session ? (
+          <button onClick={() => signOut({ callbackUrl: '/' })} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-destructive/20 p-4 text-destructive transition-colors hover:bg-destructive/30">
+            <LogOut className="h-5 w-5" />
+            <span className="font-medium">Sair da conta</span>
+          </button>
+        ) : (
+          <button onClick={async () => {
+            const identifier = window.prompt('Digite telefone ou email para entrar') || ''
+            if (!identifier) return
+            const isEmail = identifier.includes('@')
+            const res = await signIn('credentials', { redirect: false, ...(isEmail ? { email: identifier } : { phone: identifier }) })
+            if ((res as any)?.error) alert('Falha ao entrar')
+            else window.location.reload()
+          }} className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary p-4 text-primary-foreground transition-colors hover:opacity-95">
+            <LogOut className="h-5 w-5" />
+            <span className="font-medium">Entrar</span>
+          </button>
+        )}
       </div>
     </div>
   )
