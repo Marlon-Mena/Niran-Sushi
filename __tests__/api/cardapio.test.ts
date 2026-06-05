@@ -1,6 +1,7 @@
 import { GET } from '@/app/api/cardapio/route'
+import { describe, it, expect, jest, beforeEach } from '@jest/globals'
 
-jest.mock('@/lib/database/queries/products', () => ({
+jest.mock<any>('@/lib/database/queries/products', () => ({
   getMenu: jest.fn(),
 }))
 
@@ -33,7 +34,7 @@ describe('GET /api/cardapio', () => {
   })
 
   it('retorna o menu agrupado por categoria', async () => {
-    ;(getMenu as jest.Mock).mockResolvedValueOnce(menuMock)
+    ;(getMenu as jest.Mock<any>).mockResolvedValueOnce(menuMock)
 
     const response = await GET()
     const data     = await response.json()
@@ -46,7 +47,7 @@ describe('GET /api/cardapio', () => {
   })
 
   it('retorna array vazio quando não há categorias ativas', async () => {
-    ;(getMenu as jest.Mock).mockResolvedValueOnce([])
+    ;(getMenu as jest.Mock<any>).mockResolvedValueOnce([])
 
     const response = await GET()
     const data     = await response.json()
@@ -56,7 +57,7 @@ describe('GET /api/cardapio', () => {
   })
 
   it('retorna 500 quando o banco falha', async () => {
-    ;(getMenu as jest.Mock).mockRejectedValueOnce(
+    ;(getMenu as jest.Mock<any>).mockRejectedValueOnce(
       new Error('Conexão com banco falhou')
     )
 

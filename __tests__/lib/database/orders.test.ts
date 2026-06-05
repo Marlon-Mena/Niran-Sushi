@@ -1,4 +1,5 @@
 import { createOrder } from '@/lib/database/queries/orders'
+import { describe, it, expect, jest, beforeEach } from '@jest/globals'
 
 // Mock do módulo de banco — evita conexão real ao Neon nos testes
 jest.mock('@/lib/database', () => ({
@@ -26,7 +27,7 @@ describe('createOrder', () => {
       updated_at:   new Date(),
     }
 
-    ;(sql as unknown as jest.Mock).mockResolvedValueOnce([mockOrder])
+    ;(sql as unknown as jest.Mock<any>).mockResolvedValueOnce([mockOrder])
 
     const resultado = await createOrder({
       customer_id: 'customer-uuid',
@@ -53,7 +54,7 @@ describe('createOrder', () => {
       updated_at:   new Date(),
     }
 
-    ;(sql as unknown as jest.Mock).mockResolvedValueOnce([mockOrder])
+    ;(sql as unknown as jest.Mock<any>).mockResolvedValueOnce([mockOrder])
 
     const resultado = await createOrder({
       customer_id:  'customer-uuid',

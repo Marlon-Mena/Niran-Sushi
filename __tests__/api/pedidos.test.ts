@@ -1,48 +1,22 @@
-// __tests__/api/pedidos.test.ts
+import { GET, POST } from '@/app/api/pedidos/route'
 
-jest.mock('@/lib/database', () => ({
-    sql: jest.fn(),
-  }))
-  
-  jest.mock('@/lib/database/queries/orders', () => ({
-    getAllOrders:           jest.fn(),
-    getOrdersByCustomerId: jest.fn(),
-    createOrder:           jest.fn(),
-  }))
-  
-  jest.mock('@/lib/database/queries/customer', () => ({
-    getCustomerById: jest.fn(),
-  }))
-  
-  jest.mock('@/lib/database/validate-order-deps', () => ({
-    validateCustomerAndAddress: jest.fn(),
-  }))
-  
-  // ← adicionar esse mock
-  jest.mock('@/lib/database/queries/system-config', () => ({
-    getSystemConfigByKey: jest.fn().mockImplementation((key: string) => {
-      const configs: Record<string, { value: unknown }> = {
-        restaurant_lat:    { value: -7.3106  },
-        restaurant_lng:    { value: -35.3175 },
-        delivery_radius_km: { value: 20      },
-      }
-      return Promise.resolve(configs[key] ?? null)
-    }),
-  }))
-  
-  // ← adicionar esse mock também
-  jest.mock('@/lib/database/queries/addresses', () => ({
-    getAddressById: jest.fn().mockResolvedValue({
-      id:        'address-uuid',
-      latitude:  -7.3200,
-      longitude: -35.3300,
-    }),
-  }))
-  
-  // imports normais abaixo...
-  import { GET, POST }                  from '@/app/api/pedidos/route'
-  import { getAllOrders, createOrder }   from '@/lib/database/queries/orders'
-  import { validateCustomerAndAddress } from '@/lib/database/validate-order-deps'
+jest.mock('@/lib/database/queries/orders', () => ({
+  getAllOrders:          jest.fn(),
+  getOrdersByCustomerId: jest.fn(),
+  createOrder:          jest.fn(),
+}))
+
+jest.mock('@/lib/database/queries/customer', () => ({
+  getCustomerById: jest.fn(),
+}))
+
+jest.mock('@/lib/database/validate-order-deps', () => ({
+  validateCustomerAndAddress: jest.fn(),
+}))
+
+import { getAllOrders, createOrder }       from '@/lib/database/queries/orders'
+import { getCustomerById }                 from '@/lib/database/queries/customer'
+import { validateCustomerAndAddress }      from '@/lib/database/validate-order-deps'
 
 const orderMock = {
   id:           'order-uuid',
