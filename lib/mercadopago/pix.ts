@@ -23,7 +23,7 @@ export async function createPixPayment(
   const payment = new Payment(mpClient)
 
   const expiresAt = new Date()
-  expiresAt.setMinutes(expiresAt.getMinutes() + 5) // expira em 5 minutos
+  expiresAt.setMinutes(expiresAt.getMinutes() + 30) // expira em 5 minutos
 
   const response = await payment.create({
     body: {
