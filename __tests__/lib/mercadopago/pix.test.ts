@@ -1,18 +1,14 @@
-// Mock do client.ts ANTES de qualquer import
-jest.mock('@/lib/mercadopago/client', () => ({
-  mpClient: {},
-}))
+import { createPixPayment } from '@/lib/mercadopago/pix'
 
-// Mock do SDK
+// Mock do SDK do Mercado Pago
 jest.mock('mercadopago', () => ({
   MercadoPagoConfig: jest.fn().mockImplementation(() => ({})),
-  Payment:           jest.fn().mockImplementation(() => ({
+  Payment: jest.fn().mockImplementation(() => ({
     create: jest.fn(),
   })),
 }))
 
-import { createPixPayment } from '@/lib/mercadopago/pix'
-import { Payment }          from 'mercadopago'
+import { Payment } from 'mercadopago'
 
 const inputMock = {
   orderId:       'pedido-uuid-123',
