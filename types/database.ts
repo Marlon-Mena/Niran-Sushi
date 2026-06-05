@@ -115,6 +115,7 @@ export interface Customer {
   id:         string
   name:       string
   phone:      string
+  email:      string | null
   cpf:        string | null
   created_at: Date
   updated_at: Date
@@ -123,7 +124,8 @@ export interface Customer {
 // CreateDto
 export interface CreateCustomerInput {
   name:  string
-  phone: string
+  phone?: string
+  email?: string
   cpf?:  string
 }
 
@@ -131,6 +133,7 @@ export interface CreateCustomerInput {
 export interface UpdateCustomerInput {
   name?:  string
   phone?: string
+  email?: string
   cpf?:   string
 }
 
