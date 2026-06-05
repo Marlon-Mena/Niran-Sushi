@@ -8,14 +8,18 @@ import type {
 } from '@/types/database'
 
 // Busca todos os clientes (GetAll)
-export async function getAllCustomers(): Promise<Customer[]> {
+export async function getCustomerByEmail(
+  email: string
+): Promise<Customer | null> {
   const rows = await sql`
     SELECT *
     FROM customers
-    ORDER BY name ASC
+    WHERE email = ${email}
+    LIMIT 1
   `
-  return rows as Customer[]
+  return (rows[0] as Customer | undefined) ?? null
 }
+
 
 // Busca um cliente por ID (GetById)
 export async function getCustomerById(

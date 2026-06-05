@@ -1,52 +1,112 @@
 "use client"
-
 import { useState } from "react"
-import { Eye, EyeOff, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+
+import {
+  Eye,
+  EyeOff,
+  ArrowRight,
+} from "lucide-react"
 
 import { useSignIn } from "@clerk/nextjs"
 
 export default function SignInPage() {
   const router = useRouter()
 
-  const { isLoaded, signIn, setActive } = useSignIn()
+  const {
+    isLoaded,
+    signIn,
+    setActive,
+  } = useSignIn()
 
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
+  const [email, setEmail] =
+    useState("")
 
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
+  const [password, setPassword] =
+    useState("")
+
+  const [showPassword, setShowPassword] =
+    useState(false)
+
+  const [loading, setLoading] =
+    useState(false)
+
+  const [error, setError] =
+    useState("")
 
   async function handleLogin(
     e: React.FormEvent
   ) {
     e.preventDefault()
 
-    if (!isLoaded) return
+    if (!isLoaded) {
+      console.log(
+        "❌ Clerk ainda não carregou"
+      )
+      return
+    }
 
     try {
       setLoading(true)
       setError("")
 
-      const result = await signIn.create({
-        identifier: email,
-        password,
-      })
+      console.log("📤 Tentando login...")
 
-      if (result.status === "complete") {
-        await setActive({
-          session: result.createdSessionId,
+      const result =
+        await signIn.create({
+          identifier: email,
+          password,
         })
+
+      console.log(
+        "✅ Resultado login:",
+        result
+      )
+
+      if (
+        result.status === "complete"
+      ) {
+        console.log(
+          "✅ Sessão criada"
+        )
+
+        await setActive({
+          session:
+            result.createdSessionId,
+        })
+
+        console.log(
+          "✅ Usuário autenticado"
+        )
 
         router.push("/perfil")
       }
+
+      await setActive({
+        session:
+          signIn.createdSessionId,
+      })
+
+      const me = await fetch(
+        "/api/auth/me"
+      )
+
+      const user =
+        await me.json()
+
+      console.log("USER", user)
+
+      router.push("/")
     } catch (err: any) {
-      console.error(err)
+      console.error(
+        "❌ Erro login:",
+        err
+      )
 
       setError(
-        err.errors?.[0]?.longMessage ||
+        err.errors?.[0]
+          ?.longMessage ||
           "Erro ao fazer login"
       )
     } finally {
@@ -58,7 +118,7 @@ export default function SignInPage() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex min-h-screen w-full max-w-7xl">
         
-        {/* LEFT SIDE */}
+        {/* LEFT */}
         <div
           className="
             hidden flex-1 flex-col justify-between
@@ -72,25 +132,25 @@ export default function SignInPage() {
           "
         >
           <div>
-            <h1 className="text-4xl font-black">
+            <h1 className="text-5xl font-black">
               Niran Sushi
             </h1>
 
-            <p className="mt-3 max-w-md text-lg text-muted-foreground">
-              O melhor sushi delivery da região.
+            <p className="mt-4 max-w-md text-lg text-muted-foreground">
+              Delivery premium com experiência moderna.
             </p>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div className="rounded-3xl bg-card/60 p-6">
               <h2 className="text-xl font-bold">
-                ✓ Pedidos rápidos
+                ✓ Acompanhe pedidos
               </h2>
             </div>
 
             <div className="rounded-3xl bg-card/60 p-6">
               <h2 className="text-xl font-bold">
-                ✓ Favoritos
+                ✓ Promoções exclusivas
               </h2>
             </div>
           </div>
@@ -106,6 +166,19 @@ export default function SignInPage() {
           "
         >
           <div className="w-full max-w-md">
+            
+            {/* MOBILE */}
+            <div className="mb-10 text-center lg:hidden">
+              <h1 className="text-4xl font-black">
+                Niran Sushi
+              </h1>
+
+              <p className="mt-2 text-muted-foreground">
+                Faça login para continuar
+              </p>
+            </div>
+
+            {/* CARD */}
             <div
               className="
                 rounded-3xl border border-border/50
@@ -116,11 +189,11 @@ export default function SignInPage() {
             >
               <div className="mb-8">
                 <h2 className="text-3xl font-bold">
-                  Entrar
+                  Fazer login
                 </h2>
 
                 <p className="mt-2 text-muted-foreground">
-                  Faça login para continuar.
+                  Acesse sua conta.
                 </p>
               </div>
 
@@ -128,7 +201,6 @@ export default function SignInPage() {
                 onSubmit={handleLogin}
                 className="space-y-5"
               >
-                {/* EMAIL */}
                 <div>
                   <label className="mb-2 block text-sm font-medium">
                     Email
@@ -136,22 +208,24 @@ export default function SignInPage() {
 
                   <input
                     type="email"
-                    placeholder="Digite seu email"
                     value={email}
                     onChange={(e) =>
-                      setEmail(e.target.value)
+                      setEmail(
+                        e.target.value
+                      )
                     }
+                    placeholder="Seu email"
                     className="
                       h-14 w-full rounded-2xl
                       border border-border
                       bg-background px-4
-                      outline-none transition-all
+                      outline-none
+                      transition-all
                       focus:border-primary
                     "
                   />
                 </div>
 
-                {/* PASSWORD */}
                 <div>
                   <label className="mb-2 block text-sm font-medium">
                     Senha
@@ -164,16 +238,19 @@ export default function SignInPage() {
                           ? "text"
                           : "password"
                       }
-                      placeholder="Digite sua senha"
                       value={password}
                       onChange={(e) =>
-                        setPassword(e.target.value)
+                        setPassword(
+                          e.target.value
+                        )
                       }
+                      placeholder="Sua senha"
                       className="
                         h-14 w-full rounded-2xl
                         border border-border
                         bg-background px-4 pr-14
-                        outline-none transition-all
+                        outline-none
+                        transition-all
                         focus:border-primary
                       "
                     />
@@ -188,7 +265,6 @@ export default function SignInPage() {
                       className="
                         absolute right-4 top-1/2
                         -translate-y-1/2
-                        text-muted-foreground
                       "
                     >
                       {showPassword ? (
@@ -200,7 +276,6 @@ export default function SignInPage() {
                   </div>
                 </div>
 
-                {/* ERROR */}
                 {error && (
                   <div
                     className="
@@ -214,7 +289,6 @@ export default function SignInPage() {
                   </div>
                 )}
 
-                {/* BUTTON */}
                 <button
                   type="submit"
                   disabled={loading}
@@ -222,10 +296,8 @@ export default function SignInPage() {
                     flex h-14 w-full items-center
                     justify-center gap-2
                     rounded-2xl bg-primary
-                    font-semibold text-primary-foreground
-                    transition-all duration-300
-                    hover:opacity-90
-                    disabled:opacity-50
+                    font-semibold
+                    text-primary-foreground
                   "
                 >
                   {loading
@@ -236,7 +308,6 @@ export default function SignInPage() {
                 </button>
               </form>
 
-              {/* FOOTER */}
               <div className="mt-8 text-center">
                 <p className="text-muted-foreground">
                   Não possui conta?
@@ -246,8 +317,7 @@ export default function SignInPage() {
                   href="/sign-up"
                   className="
                     mt-2 inline-flex font-semibold
-                    text-primary transition-all
-                    hover:opacity-80
+                    text-primary
                   "
                 >
                   Criar conta

@@ -1,6 +1,6 @@
 // app/api/pagamentos/route.ts
 import { NextResponse }        from 'next/server'
-import { auth, clerkClient }   from '@clerk/nextjs/server'
+import { getNextAuthSession }  from '@/lib/nextAuth'
 import { createPixPayment }    from '@/lib/mercadopago/pix'
 import { createCardPayment }   from '@/lib/mercadopago/card'
 import { getOrderById }        from '@/lib/database/queries/orders'
@@ -22,8 +22,8 @@ interface CreatePaymentBody {
 
 export async function POST(req: Request) {
   try {
-    // Verifica autenticação via Clerk (se houver)
-    const { userId } = await auth()
+    // Verifica autenticação via token (se houver)
+    const session = await getNextAuthSession(req)
 
     const body: CreatePaymentBody = await req.json()
 
@@ -62,44 +62,15 @@ export async function POST(req: Request) {
     const normalizePhone = (p?: string | null) => (p || '').replace(/\D/g, '')
 
     // Validação de propriedade do pedido:
-    // - Se o usuário estiver logado via Clerk, tenta validar pelo telefone do usuário Clerk
-    // - Se não estiver logado, exige que o body contenha `name` e `phone` que batam com o customer
+    // Se autenticado via NextAuth, valida pelo ID da sessão
+    // Se não autenticado, valida por nome+telefone do body
     let ownerValidated = false
 
-    if (userId) {
-      try {
-        // clerkClient in this SDK is a function that returns the client
-        const client = await clerkClient()
-
-        let user: any = null
-        try {
-          // tente a forma com objeto em runtime (algumas versões suportam)
-          // ignoramos checagem de tipo para permitir fallback
-          // @ts-ignore
-          user = await (client.users as any).getUser({ userId })
-        } catch (err1) {
-          try {
-            user = await client.users.getUser(userId as string)
-          } catch (err2) {
-            throw err2
-          }
-        }
-
-        // Primeiro, se `customer.clerk_user_id` estiver presente, compare direto
-        if (customer.clerk_user_id && customer.clerk_user_id === userId) {
-          ownerValidated = true
-        } else {
-          const clerkPhone = user?.phone_numbers?.[0]?.phone_number || user?.primary_phone_number || null
-          if (clerkPhone && normalizePhone(clerkPhone) === normalizePhone(customer.phone)) {
-            ownerValidated = true
-          }
-        }
-      } catch (e) {
-        console.warn('[PAGAMENTOS] Erro ao buscar usuário Clerk:', e)
-      }
+    if (session?.userId && session.userId === customer.id) {
+      ownerValidated = true
     }
 
-    // Se ainda não validado pelo Clerk, tenta validação por nome+telefone enviados no body
+    // Se não validado pela sessão, tenta validação por nome+telefone enviados no body
     if (!ownerValidated) {
       const anonName = (body as any).name?.trim()
       const anonPhone = (body as any).phone?.trim()
