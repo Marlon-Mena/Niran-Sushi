@@ -1,4 +1,5 @@
 "use client"
+
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -9,21 +10,27 @@ import {
   ArrowRight,
 } from "lucide-react"
 
-import { useSignIn } from "@clerk/nextjs"
+import { useSignUp } from "@clerk/nextjs"
 
-export default function SignInPage() {
+export default function SignUpPage() {
   const router = useRouter()
 
   const {
     isLoaded,
-    signIn,
+    signUp,
     setActive,
-  } = useSignIn()
+  } = useSignUp()
+
+  const [name, setName] =
+    useState("")
 
   const [email, setEmail] =
     useState("")
 
   const [password, setPassword] =
+    useState("")
+
+  const [confirmPassword, setConfirmPassword] =
     useState("")
 
   const [showPassword, setShowPassword] =
@@ -35,15 +42,15 @@ export default function SignInPage() {
   const [error, setError] =
     useState("")
 
-  async function handleLogin(
+  async function handleRegister(
     e: React.FormEvent
   ) {
     e.preventDefault()
 
-    if (!isLoaded) {
-      console.log(
-        "❌ Clerk ainda não carregou"
-      )
+    if (!isLoaded) return
+
+    if (password !== confirmPassword) {
+      setError("As senhas não coincidem.")
       return
     }
 
@@ -51,63 +58,40 @@ export default function SignInPage() {
       setLoading(true)
       setError("")
 
-      console.log("📤 Tentando login...")
-
       const result =
-        await signIn.create({
-          identifier: email,
+        await signUp.create({
+          emailAddress: email,
           password,
         })
 
-      console.log(
-        "✅ Resultado login:",
-        result
-      )
-
-      if (
-        result.status === "complete"
-      ) {
-        console.log(
-          "✅ Sessão criada"
-        )
-
+      if (result.status === "complete") {
         await setActive({
           session:
             result.createdSessionId,
         })
 
-        console.log(
-          "✅ Usuário autenticado"
+        await fetch("/api/auth/register", {
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+          }),
+        })
+
+        router.push("/")
+      } else {
+        setError(
+          "Não foi possível finalizar o cadastro."
         )
-
-        router.push("/perfil")
       }
-
-      await setActive({
-        session:
-          signIn.createdSessionId,
-      })
-
-      const me = await fetch(
-        "/api/auth/me"
-      )
-
-      const user =
-        await me.json()
-
-      console.log("USER", user)
-
-      router.push("/")
     } catch (err: any) {
-      console.error(
-        "❌ Erro login:",
-        err
-      )
-
       setError(
-        err.errors?.[0]
-          ?.longMessage ||
-          "Erro ao fazer login"
+        err.errors?.[0]?.longMessage ||
+          "Erro ao criar conta."
       )
     } finally {
       setLoading(false)
@@ -117,19 +101,20 @@ export default function SignInPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex min-h-screen w-full max-w-7xl">
-        
+
         {/* LEFT */}
+
         <div
           className="
-            hidden flex-1 flex-col justify-between
-            border-r border-border/50
-            bg-gradient-to-br
-            from-primary/10
-            via-background
-            to-background
-            p-12
-            lg:flex
-          "
+          hidden flex-1 flex-col justify-between
+          border-r border-border/50
+          bg-gradient-to-br
+          from-primary/10
+          via-background
+          to-background
+          p-12
+          lg:flex
+        "
         >
           <div>
             <h1 className="text-5xl font-black">
@@ -137,14 +122,14 @@ export default function SignInPage() {
             </h1>
 
             <p className="mt-4 max-w-md text-lg text-muted-foreground">
-              Delivery premium com experiência moderna.
+              Crie sua conta e acompanhe seus pedidos.
             </p>
           </div>
 
           <div className="space-y-5">
             <div className="rounded-3xl bg-card/60 p-6">
               <h2 className="text-xl font-bold">
-                ✓ Acompanhe pedidos
+                ✓ Pedidos rápidos
               </h2>
             </div>
 
@@ -157,50 +142,73 @@ export default function SignInPage() {
         </div>
 
         {/* RIGHT */}
+
         <div
           className="
-            flex w-full items-center justify-center
-            px-4 py-10
-            sm:px-6
-            lg:w-[520px]
-          "
+          flex w-full items-center justify-center
+          px-4 py-10
+          sm:px-6
+          lg:w-[520px]
+        "
         >
           <div className="w-full max-w-md">
-            
-            {/* MOBILE */}
+
             <div className="mb-10 text-center lg:hidden">
               <h1 className="text-4xl font-black">
                 Niran Sushi
               </h1>
 
               <p className="mt-2 text-muted-foreground">
-                Faça login para continuar
+                Crie sua conta
               </p>
             </div>
 
-            {/* CARD */}
             <div
               className="
-                rounded-3xl border border-border/50
-                bg-card/60 p-6
-                backdrop-blur-xl
-                sm:p-8
-              "
+              rounded-3xl
+              border border-border/50
+              bg-card/60
+              p-6
+              backdrop-blur-xl
+              sm:p-8
+            "
             >
               <div className="mb-8">
                 <h2 className="text-3xl font-bold">
-                  Fazer login
+                  Criar conta
                 </h2>
 
                 <p className="mt-2 text-muted-foreground">
-                  Acesse sua conta.
+                  Preencha seus dados.
                 </p>
               </div>
 
               <form
-                onSubmit={handleLogin}
+                onSubmit={handleRegister}
                 className="space-y-5"
               >
+                <div>
+                  <label className="mb-2 block text-sm font-medium">
+                    Nome
+                  </label>
+
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) =>
+                      setName(e.target.value)
+                    }
+                    placeholder="Seu nome"
+                    className="
+                    h-14 w-full rounded-2xl
+                    border border-border
+                    bg-background px-4
+                    outline-none
+                    focus:border-primary
+                  "
+                  />
+                </div>
+
                 <div>
                   <label className="mb-2 block text-sm font-medium">
                     Email
@@ -210,19 +218,16 @@ export default function SignInPage() {
                     type="email"
                     value={email}
                     onChange={(e) =>
-                      setEmail(
-                        e.target.value
-                      )
+                      setEmail(e.target.value)
                     }
                     placeholder="Seu email"
                     className="
-                      h-14 w-full rounded-2xl
-                      border border-border
-                      bg-background px-4
-                      outline-none
-                      transition-all
-                      focus:border-primary
-                    "
+                    h-14 w-full rounded-2xl
+                    border border-border
+                    bg-background px-4
+                    outline-none
+                    focus:border-primary
+                  "
                   />
                 </div>
 
@@ -244,15 +249,15 @@ export default function SignInPage() {
                           e.target.value
                         )
                       }
-                      placeholder="Sua senha"
+                      placeholder="Senha"
                       className="
-                        h-14 w-full rounded-2xl
-                        border border-border
-                        bg-background px-4 pr-14
-                        outline-none
-                        transition-all
-                        focus:border-primary
-                      "
+                      h-14 w-full rounded-2xl
+                      border border-border
+                      bg-background
+                      px-4 pr-14
+                      outline-none
+                      focus:border-primary
+                    "
                     />
 
                     <button
@@ -263,9 +268,9 @@ export default function SignInPage() {
                         )
                       }
                       className="
-                        absolute right-4 top-1/2
-                        -translate-y-1/2
-                      "
+                      absolute right-4 top-1/2
+                      -translate-y-1/2
+                    "
                     >
                       {showPassword ? (
                         <EyeOff className="h-5 w-5" />
@@ -276,14 +281,45 @@ export default function SignInPage() {
                   </div>
                 </div>
 
+                <div>
+                  <label className="mb-2 block text-sm font-medium">
+                    Confirmar senha
+                  </label>
+
+                  <input
+                    type={
+                      showPassword
+                        ? "text"
+                        : "password"
+                    }
+                    value={confirmPassword}
+                    onChange={(e) =>
+                      setConfirmPassword(
+                        e.target.value
+                      )
+                    }
+                    placeholder="Confirme a senha"
+                    className="
+                    h-14 w-full rounded-2xl
+                    border border-border
+                    bg-background px-4
+                    outline-none
+                    focus:border-primary
+                  "
+                  />
+                </div>
+
                 {error && (
                   <div
                     className="
-                      rounded-2xl border
-                      border-destructive/30
-                      bg-destructive/10
-                      p-4 text-sm text-destructive
-                    "
+                    rounded-2xl
+                    border
+                    border-destructive/30
+                    bg-destructive/10
+                    p-4
+                    text-sm
+                    text-destructive
+                  "
                   >
                     {error}
                   </div>
@@ -293,16 +329,18 @@ export default function SignInPage() {
                   type="submit"
                   disabled={loading}
                   className="
-                    flex h-14 w-full items-center
-                    justify-center gap-2
-                    rounded-2xl bg-primary
-                    font-semibold
-                    text-primary-foreground
-                  "
+                  flex h-14 w-full
+                  items-center justify-center
+                  gap-2
+                  rounded-2xl
+                  bg-primary
+                  font-semibold
+                  text-primary-foreground
+                "
                 >
                   {loading
-                    ? "Entrando..."
-                    : "Entrar"}
+                    ? "Criando..."
+                    : "Criar conta"}
 
                   <ArrowRight className="h-5 w-5" />
                 </button>
@@ -310,22 +348,25 @@ export default function SignInPage() {
 
               <div className="mt-8 text-center">
                 <p className="text-muted-foreground">
-                  Não possui conta?
+                  Já possui conta?
                 </p>
 
                 <Link
-                  href="/sign-up"
+                  href="/sign-in"
                   className="
-                    mt-2 inline-flex font-semibold
-                    text-primary
-                  "
+                  mt-2 inline-flex
+                  font-semibold
+                  text-primary
+                "
                 >
-                  Criar conta
+                  Fazer login
                 </Link>
               </div>
+
             </div>
           </div>
         </div>
+
       </div>
     </div>
   )
