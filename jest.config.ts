@@ -1,21 +1,27 @@
 import type { Config } from 'jest'
+import dotenv          from 'dotenv'
+
+// Carrega o .env.local antes de qualquer teste
+dotenv.config({ path: '.env.local' })
 
 const config: Config = {
-  preset:      'ts-jest',
+  preset:          'ts-jest',
   testEnvironment: 'node',
   moduleNameMapper: {
-    '^@/(.*)$': '<rootDir>/$1',  // resolve o alias @/
+    '^@/(.*)$': '<rootDir>/$1',
   },
   testMatch: [
     '**/__tests__/**/*.test.ts',
     '**/__tests__/**/*.test.tsx',
   ],
-  collectCoverageFrom: [
-    'lib/**/*.ts',
-    'server/**/*.ts',
-    'app/api/**/*.ts',
-    '!**/*.d.ts',
-  ],
+  // Define variáveis mínimas para os testes mesmo sem .env.local
+  testEnvironmentOptions: {},
+  globals: {
+    'ts-jest': {
+      tsconfig: 'tsconfig.json',
+    },
+  },
+  setupFiles: ['<rootDir>/jest.setup.ts'],
 }
 
 export default config
